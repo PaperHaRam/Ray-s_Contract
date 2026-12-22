@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>契約書 — 今日からおまえは</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Yuji Syuku (Calligraphy), Shippori Mincho (Japanese Serif), Noto Serif KR (Korean Serif) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@400;600;700&family=Shippori+Mincho:wght@500;700;800&family=Yuji+Syuku&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --washi-bg: #f3ead3;
+      --washi-edge: #d8c7a3;
+      --ink-black: #181412;
+      --vermilion: #b82925;
+      --vermilion-dark: #8c1b18;
+      --gold-accent: #d4a656;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: #100c0a;
+      background-image:
+        radial-gradient(circle at 50% 35%, rgba(84, 42, 24, 0.38) 0%, rgba(20, 14, 11, 0.92) 65%, #0a0706 100%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 36px);
+      color: #efe6d5;
+      font-family: 'Noto Serif KR', 'Shippori Mincho', serif;
+      overflow-x: hidden;
+      user-select: none;
+    }
+
+    .font-calligraphy {
+      font-family: 'Yuji Syuku', 'Shippori Mincho', serif;
+    }
+
+    .font-jp {
+      font-family: 'Shippori Mincho', serif;
+    }
+
+    .writing-vertical {
+      writing-mode: vertical-rl;
+      text-orientation: upright;
+    }
+
+    /* Washi Paper Texture & Styling */
+    .washi-paper {
+      position: relative;
+      background-color: var(--washi-bg);
+      background-image:
+        radial-gradient(ellipse at 20% 15%, rgba(255, 250, 238, 0.65) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 85%, rgba(186, 158, 112, 0.35) 0%, transparent 60%),
+        linear-gradient(135deg, rgba(255,255,255,0.22) 0%, rgba(168,140,95,0.12) 100%);
+      box-shadow:
+        0 25px 60px rgba(0, 0, 0, 0.78),
+        0 0 0 1px rgba(139, 109, 68, 0.45),
+        inset 0 0 42px rgba(138, 105, 62, 0.35),
+        inset 0 0 12px rgba(92, 66, 36, 0.25);
+      transition: box-shadow 0.8s ease, filter 0.8s ease;
+    }
+
+    /* Subtle paper grain overlay using inline SVG noise */
+    .washi-paper::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.28;
+      border-radius: inherit;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.55'/%3E%3C/svg%3E");
+      mix-blend-mode: multiply;
+    }
+
+    /* Mystical Resonance State */
+    .washi-paper.resonating {
+      box-shadow:
+        0 0 45px rgba(184, 41, 37, 0.55),
+        0 0 90px rgba(212, 166, 86, 0.3),
+        0 25px 60px rgba(0, 0, 0, 0.9),
+        inset 0 0 55px rgba(168, 32, 28, 0.28);
+      filter: contrast(1.06) brightness(0.95);
+    }
+
+    /* Traditional Hanko Seal */
+    .hanko-seal {
+      border: 2.5px solid var(--vermilion);
+      color: var(--vermilion);
+      box-shadow: inset 0 0 2px rgba(184, 41, 37, 0.5);
+      font-family: 'Yuji Syuku', serif;
+      line-height: 1;
+      opacity: 0.85;
+      transform: rotate(-3deg);
+    }
+
+    @keyframes stampSlam {
+      0% {
+        opacity: 0;
+        transform: scale(2.8) rotate(-14deg);
+        filter: blur(2px);
+      }
+      65% {
+        opacity: 0.95;
+        transform: scale(0.92) rotate(-3deg);
+        filter: blur(0);
+      }
+      100% {
+        opacity: 0.9;
+        transform: scale(1) rotate(-4deg);
+      }
+    }
+
+    .stamp-animate {
+      animation: stampSlam 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .animate-reveal {
+      animation: fadeSlideUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Canvas cursor */
+    #contractCanvas {
+      touch-action: none;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-dvh p-3 sm:p-5 relative overflow-x-hidden">
+
+  <!-- Ambient Floating Dust Canvas -->
+  <canvas id="ambientCanvas" class="fixed inset-0 w-full h-full pointer-events-none z-0"></canvas>
+
+  <!-- Subtle Mystical Vignette Overlay during Animation -->
+  <div id="ritualOverlay" class="fixed inset-0 pointer-events-none z-10 bg-black/0 transition-colors duration-700"></div>
+
+  <!-- Toast Notification -->
+  <div id="toastBox" class="fixed top-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 -translate-y-2">
+    <div class="px-5 py-2.5 rounded-full bg-stone-950/90 border border-amber-500/40 text-amber-100 text-sm shadow-2xl backdrop-blur-md flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-red-500"></span>
+      <span id="toastText">알림</span>
+    </div>
+  </div>
+
+  <!-- Main Stage Container -->
+  <main class="relative z-20 w-full max-w-3xl flex flex-col items-center gap-4 sm:gap-5">
+
+    <!-- Subtle Header -->
+    <header class="text-center space-y-1">
+      <p class="text-[11px] sm:text-xs tracking-[0.35em] text-amber-300/60 uppercase font-jp">名 を 預 け る 契 約</p>
+      <h1 class="text-xl sm:text-2xl font-bold tracking-wider text-amber-50/90 font-jp">今日からおまえは</h1>
+    </header>
+
+    <!-- Washi Contract Sheet -->
+    <section
+      id="washiPaper"
+      class="washi-paper w-full rounded-md p-3 sm:p-5 md:p-6 text-stone-900 overflow-hidden"
+    >
+      <!-- Traditional Double Vermilion Border -->
+      <div class="relative border-2 border-[#b82925]/70 p-1.5 sm:p-2 rounded-sm">
+        <div class="relative border border-[#b82925]/45 rounded-sm flex flex-row-reverse min-h-[340px] sm:min-h-[410px] md:min-h-[440px]">
+
+          <!-- Right Column: Traditional Vertical Japanese Contract Header & Clauses -->
+          <div class="w-20 sm:w-28 md:w-32 shrink-0 border-l border-[#b82925]/35 py-3 px-2 sm:py-4 sm:px-3 flex flex-row-reverse justify-between items-start select-none pointer-events-none">
+            <!-- Title: 契約書 -->
+            <div class="writing-vertical font-calligraphy text-2xl sm:text-3xl md:text-4xl font-bold text-[#1c1614] tracking-[0.22em] leading-none pt-1">
+              契約書
+            </div>
+
+            <!-- Clauses -->
+            <div class="writing-vertical font-jp text-[10px] sm:text-xs text-stone-800/80 tracking-[0.12em] leading-relaxed h-full flex flex-col justify-between pt-2">
+              <p>一、己が名を記すべし</p>
+              <p class="hidden sm:block">一、名を預けし者は此処の理に従うべし</p>
+              <p>一、余りし墨は此の世より霧散す</p>
+            </div>
+
+            <!-- Red Hanko Stamp at bottom-right -->
+            <div class="absolute bottom-3 right-3 sm:bottom-4 sm:right-4 w-8 h-8 sm:w-10 sm:h-10 rounded-sm hanko-seal flex items-center justify-center text-lg sm:text-xl font-bold">
+              契
+            </div>
+          </div>
+
+          <!-- Left/Center Main Area: Interactive Calligraphy Canvas -->
+          <div id="canvasWrapper" class="relative flex-1 min-w-0 flex items-center justify-center overflow-hidden">
+            <!-- Subtle Vertical Guide Text (Fades out once user starts drawing) -->
+            <div id="canvasGuide" class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none transition-opacity duration-500 p-4 text-center">
+              <p class="font-calligraphy text-2xl sm:text-3xl text-stone-800/20 tracking-widest">ここに名を記せ</p>
+              <p class="text-xs sm:text-sm text-stone-700/35 mt-2">여기에 붓으로 이름을 적으세요</p>
+            </div>
+
+            <!-- Main Drawing & Particle Animation Canvas -->
+            <canvas id="contractCanvas" class="w-full h-full block"></canvas>
+
+            <!-- Final Result Stamp (Appears after morphing completes) -->
+            <div
+              id="resultStamp"
+              class="hidden absolute bottom-4 left-4 sm:bottom-6 sm:left-6 w-11 h-11 sm:w-14 sm:h-14 rounded-sm hanko-seal items-center justify-center text-2xl sm:text-3xl font-bold pointer-events-none"
+            >
+              改
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- Result Announcement Banner (Shown after ritual completes) -->
+    <section id="resultBanner" class="hidden w-full text-center space-y-3 animate-reveal">
+      <div class="bg-stone-950/70 border border-amber-500/30 rounded-xl px-5 py-4 backdrop-blur-md shadow-2xl">
+        <p id="resultMainText" class="font-calligraphy text-2xl sm:text-3xl md:text-4xl text-amber-100 tracking-wider leading-snug"></p>
+        <p id="resultSubText" class="text-sm sm:text-base text-amber-200/75 mt-1.5"></p>
+
+        <!-- Subtle Contract Metrics -->
+        <div class="mt-4 pt-3 border-t border-amber-500/15 flex flex-wrap items-center justify-center gap-4 sm:gap-8 text-xs sm:text-sm text-stone-300/80">
+          <div>원래 획수: <span id="metricStrokes" class="text-amber-300 font-semibold">0획</span></div>
+          <div>빼앗긴 먹물: <span id="metricStolen" class="text-red-400 font-semibold">0%</span></div>
+          <div>새 이름: <span id="metricName" class="text-amber-100 font-calligraphy text-base sm:text-lg ml-1"></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls Bar (Drawing Phase) -->
+    <div id="drawingControls" class="w-full flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+      <button
+        id="undoBtn"
+        type="button"
+        class="px-4 py-2.5 rounded-lg bg-stone-900/80 hover:bg-stone-800 border border-stone-700/80 text-stone-200 text-xs sm:text-sm transition active:scale-95 flex items-center gap-1.5"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 15L3 9m0 0l6-6M3 9h12a6 6 0 010 12h-3" />
+        </svg>
+        되돌리기
+      </button>
+
+      <button
+        id="clearBtn"
+        type="button"
+        class="px-4 py-2.5 rounded-lg bg-stone-900/80 hover:bg-stone-800 border border-stone-700/80 text-stone-200 text-xs sm:text-sm transition active:scale-95 flex items-center gap-1.5"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+        </svg>
+        지우기
+      </button>
+
+      <!-- Primary Red Seal Submit Button -->
+      <button
+        id="submitBtn"
+        type="button"
+        class="px-6 sm:px-8 py-2.5 sm:py-3 rounded-lg bg-gradient-to-b from-[#c42f2b] to-[#8c1b18] hover:from-[#d43632] hover:to-[#9c201d] border border-red-400/40 text-amber-50 font-semibold text-sm sm:text-base shadow-[0_6px_20px_rgba(184,41,37,0.45)] transition active:scale-95 flex items-center gap-2"
+      >
+        <span class="font-calligraphy text-lg leading-none">契</span>
+        <span>계약 체결 <span class="text-xs opacity-80 font-jp hidden sm:inline">(名を捧げる)</span></span>
+      </button>
+
+      <button
+        id="audioToggleBtn"
+        type="button"
+        title="효과음 켜기/끄기"
+        class="p-2.5 rounded-lg bg-stone-900/80 hover:bg-stone-800 border border-stone-700/80 text-amber-200/80 transition active:scale-95"
+      >
+        <svg id="audioOnIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072M18.364 5.636a9 9 0 010 12.728M11 5L6 9H2v6h4l5 4V5z" />
+        </svg>
+        <svg id="audioOffIcon" class="w-5 h-5 hidden text-stone-500" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2" />
+        </svg>
+      </button>
+    </div>
+
+    <!-- Controls Bar (Result Phase) -->
+    <div id="resultControls" class="hidden w-full flex flex-wrap items-center justify-center gap-3 animate-reveal">
+      <button
+        id="savePngBtn"
+        type="button"
+        class="px-5 py-2.5 rounded-lg bg-amber-600/90 hover:bg-amber-500 text-stone-950 font-semibold text-sm shadow-lg transition active:scale-95 flex items-center gap-2"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+        </svg>
+        결과 이미지 저장 (PNG)
+      </button>
+
+      <button
+        id="resetBtn"
+        type="button"
+        class="px-5 py-2.5 rounded-lg bg-stone-900/90 hover:bg-stone-800 border border-amber-500/30 text-amber-100 text-sm transition active:scale-95 flex items-center gap-2"
+      >
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        다시 계약하기
+      </button>
+    </div>
+
+  </main>
+
+  <script>
+    (() => {
+      // =========================================================================
+      // ★ 여기만 수정하세요! (하드코딩 설정 영역)
+      // =========================================================================
+      const HARDCODED_CONFIG = {
+        // 원하는 결과 이름 (한자 / 가타카나, 1~4자 권장)
+        // 예: '千', '亀', 'ハク', '太', '龍'
+        targetName: '亀',
+
+        // 일본어 메인 선언 문구 ({name} 자리에 위 targetName이 자동 삽입됩니다)
+        jpTemplate: '今日からおまえは「{name}」だ',
+
+        // 한국어 자막 문구 (빈 문자열 '' 로 두면 자막이 숨겨집니다)
+        krTemplate: '오늘부터 너는 「{name}」다',
+
+        // 연출 속도: 'normal' (보통) 또는 'dramatic' (극적 슬로우모션)
+        speed: 'normal',
+
+        // 효과음 기본 활성화 여부: true (켜짐) 또는 false (꺼짐)
+        audioEnabled: true,
+
+        // 결과 화면에 찍히는 붉은 낙관(도장) 글자 (1자)
+        stampChar: '改',
+      };
+      // =========================================================================
+
+      const config = { ...HARDCODED_CONFIG };
+
+      let phase = 'drawing'; // 'drawing' | 'animating' | 'result'
+      let strokes = []; // Array of stroke arrays: [{x, y, width}]
+      let currentStroke = null;
+      let isDrawing = false;
+      let lastPoint = null;
+      let lastWidth = 8;
+      let finalResolvedName = (config.targetName || '千').trim().slice(0, 4) || '千';
+      let stolenPercent = 72;
+
+      // DOM Elements
+      const ambientCanvas = document.getElementById('ambientCanvas');
+      const ambientCtx = ambientCanvas.getContext('2d');
+      const canvasWrapper = document.getElementById('canvasWrapper');
+      const canvas = document.getElementById('contractCanvas');
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      const washiPaper = document.getElementById('washiPaper');
+      const ritualOverlay = document.getElementById('ritualOverlay');
+      const canvasGuide = document.getElementById('canvasGuide');
+      const resultStamp = document.getElementById('resultStamp');
+
+      const drawingControls = document.getElementById('drawingControls');
+      const resultControls = document.getElementById('resultControls');
+      const resultBanner = document.getElementById('resultBanner');
+      const resultMainText = document.getElementById('resultMainText');
+      const resultSubText = document.getElementById('resultSubText');
+      const metricStrokes = document.getElementById('metricStrokes');
+      const metricStolen = document.getElementById('metricStolen');
+      const metricName = document.getElementById('metricName');
+
+      const undoBtn = document.getElementById('undoBtn');
+      const clearBtn = document.getElementById('clearBtn');
+      const submitBtn = document.getElementById('submitBtn');
+      const audioToggleBtn = document.getElementById('audioToggleBtn');
+      const audioOnIcon = document.getElementById('audioOnIcon');
+      const audioOffIcon = document.getElementById('audioOffIcon');
+      const savePngBtn = document.getElementById('savePngBtn');
+      const resetBtn = document.getElementById('resetBtn');
+
+      // Toast Helper
+      let toastTimer = null;
+      function showToast(msg) {
+        const box = document.getElementById('toastBox');
+        document.getElementById('toastText').textContent = msg;
+        box.classList.remove('opacity-0', '-translate-y-2');
+        box.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          box.classList.remove('opacity-100', 'translate-y-0');
+          box.classList.add('opacity-0', '-translate-y-2');
+        }, 2400);
+      }
+
+      // =========================================================================
+      // 1. PROCEDURAL WEB AUDIO API SOUND EFFECTS
+      // =========================================================================
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (!config.audioEnabled) return null;
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) audioCtx = new AudioContextClass();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        return audioCtx;
+      }
+
+      function playResonanceSound(durationSec = 1.2) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+
+        const freqs = [110, 164.81, 220.5];
+        freqs.forEach((f, idx) => {
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = idx === 0 ? 'sine' : 'triangle';
+          osc.frequency.setValueAtTime(f, now);
+          osc.frequency.exponentialRampToValueAtTime(f * 1.03, now + durationSec);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(idx === 0 ? 0.14 : 0.04, now + 0.35);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec + 0.4);
+
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(now);
+          osc.stop(now + durationSec + 0.45);
+        });
+      }
+
+      function playTearWhooshSound(durationSec = 1.5) {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+
+        const bufferSize = Math.floor(ac.sampleRate * durationSec);
+        const buffer = ac.createBuffer(1, bufferSize, ac.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * 0.7;
+        }
+
+        const noise = ac.createBufferSource();
+        noise.buffer = buffer;
+
+        const filter = ac.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.frequency.setValueAtTime(280, now);
+        filter.frequency.exponentialRampToValueAtTime(1600, now + durationSec * 0.55);
+        filter.frequency.exponentialRampToValueAtTime(420, now + durationSec);
+        filter.Q.value = 1.8;
+
+        const gain = ac.createGain();
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.18, now + durationSec * 0.25);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + durationSec);
+
+        noise.connect(filter);
+        filter.connect(gain);
+        gain.connect(ac.destination);
+        noise.start(now);
+        noise.stop(now + durationSec);
+      }
+
+      function playTaikoImpactSound() {
+        const ac = ensureAudio();
+        if (!ac) return;
+        const now = ac.currentTime;
+
+        const osc = ac.createOscillator();
+        const gain = ac.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(155, now);
+        osc.frequency.exponentialRampToValueAtTime(42, now + 0.45);
+
+        gain.gain.setValueAtTime(0.45, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+
+        osc.connect(gain);
+        gain.connect(ac.destination);
+        osc.start(now);
+        osc.stop(now + 1.15);
+
+        [293.66, 440, 587.33].forEach((freq, i) => {
+          const gOsc = ac.createOscillator();
+          const gGain = ac.createGain();
+          gOsc.type = 'sine';
+          gOsc.frequency.setValueAtTime(freq, now);
+          gGain.gain.setValueAtTime(0.06 / (i + 1), now);
+          gGain.gain.exponentialRampToValueAtTime(0.0008, now + 1.8);
+          gOsc.connect(gGain);
+          gGain.connect(ac.destination);
+          gOsc.start(now);
+          gOsc.stop(now + 1.85);
+        });
+      }
+
+      // =========================================================================
+      // 2. AMBIENT FLOATING DUST PARTICLES
+      // =========================================================================
+      let ambientParticles = [];
+      function resizeAmbient() {
+        ambientCanvas.width = window.innerWidth;
+        ambientCanvas.height = window.innerHeight;
+        if (ambientParticles.length === 0) {
+          for (let i = 0; i < 42; i++) {
+            ambientParticles.push({
+              x: Math.random() * ambientCanvas.width,
+              y: Math.random() * ambientCanvas.height,
+              r: Math.random() * 2 + 0.6,
+              vx: (Math.random() - 0.5) * 0.25,
+              vy: -Math.random() * 0.35 - 0.1,
+              alpha: Math.random() * 0.45 + 0.12,
+              hue: Math.random() > 0.35 ? '212, 166, 86' : '205, 65, 55'
+            });
+          }
+        }
+      }
+
+      function animateAmbient() {
+        ambientCtx.clearRect(0, 0, ambientCanvas.width, ambientCanvas.height);
+        for (const p of ambientParticles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y < -10) {
+            p.y = ambientCanvas.height + 10;
+            p.x = Math.random() * ambientCanvas.width;
+          }
+          if (p.x < -10) p.x = ambientCanvas.width + 10;
+          if (p.x > ambientCanvas.width + 10) p.x = -10;
+
+          ambientCtx.beginPath();
+          ambientCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ambientCtx.fillStyle = `rgba(${p.hue}, ${p.alpha})`;
+          ambientCtx.fill();
+        }
+        requestAnimationFrame(animateAmbient);
+      }
+
+      // =========================================================================
+      // 3. SUMI-E CALLIGRAPHY BRUSH CANVAS
+      // =========================================================================
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      function resizeContractCanvas() {
+        const rect = canvasWrapper.getBoundingClientRect();
+        if (rect.width === 0 || rect.height === 0) return;
+
+        canvas.width = Math.floor(rect.width * dpr);
+        canvas.height = Math.floor(rect.height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        if (phase === 'drawing') {
+          redrawStrokes();
+        } else if (phase === 'result') {
+          drawFinalCalligraphy(finalResolvedName, 1);
+        }
+      }
+
+      function getCanvasPoint(e) {
+        const rect = canvas.getBoundingClientRect();
+        return {
+          x: e.clientX - rect.left,
+          y: e.clientY - rect.top,
+          time: performance.now()
+        };
+      }
+
+      function renderSingleStroke(targetCtx, pts, glowColor = null) {
+        if (!pts || pts.length === 0) return;
+        targetCtx.save();
+        targetCtx.lineCap = 'round';
+        targetCtx.lineJoin = 'round';
+        targetCtx.strokeStyle = '#181412';
+        targetCtx.fillStyle = '#181412';
+
+        if (glowColor) {
+          targetCtx.shadowColor = glowColor;
+          targetCtx.shadowBlur = 12;
+        } else {
+          targetCtx.shadowColor = 'rgba(24, 20, 18, 0.22)';
+          targetCtx.shadowBlur = 1.8;
+        }
+
+        if (pts.length === 1) {
+          targetCtx.beginPath();
+          targetCtx.arc(pts[0].x, pts[0].y, pts[0].width / 2, 0, Math.PI * 2);
+          targetCtx.fill();
+          targetCtx.restore();
+          return;
+        }
+
+        for (let i = 1; i < pts.length; i++) {
+          const p0 = pts[i - 1];
+          const p1 = pts[i];
+          const midX = (p0.x + p1.x) / 2;
+          const midY = (p0.y + p1.y) / 2;
+
+          targetCtx.beginPath();
+          targetCtx.lineWidth = (p0.width + p1.width) / 2;
+          if (i === 1) {
+            targetCtx.moveTo(p0.x, p0.y);
+            targetCtx.lineTo(midX, midY);
+          } else {
+            const prevMidX = (pts[i - 2].x + p0.x) / 2;
+            const prevMidY = (pts[i - 2].y + p0.y) / 2;
+            targetCtx.moveTo(prevMidX, prevMidY);
+            targetCtx.quadraticCurveTo(p0.x, p0.y, midX, midY);
+          }
+          targetCtx.stroke();
+        }
+        targetCtx.restore();
+      }
+
+      function redrawStrokes(offsetX = 0, offsetY = 0, glowColor = null) {
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+        ctx.clearRect(0, 0, w, h);
+
+        ctx.save();
+        ctx.translate(offsetX, offsetY);
+        for (const s of strokes) {
+          renderSingleStroke(ctx, s, glowColor);
+        }
+        if (currentStroke) {
+          renderSingleStroke(ctx, currentStroke, glowColor);
+        }
+        ctx.restore();
+      }
+
+      canvas.addEventListener('pointerdown', (e) => {
+        if (phase !== 'drawing') return;
+        e.preventDefault();
+        canvas.setPointerCapture(e.pointerId);
+
+        isDrawing = true;
+        canvasGuide.classList.add('opacity-0');
+
+        const pt = getCanvasPoint(e);
+        lastWidth = 11;
+        pt.width = lastWidth;
+        lastPoint = pt;
+        currentStroke = [pt];
+        redrawStrokes();
+      });
+
+      canvas.addEventListener('pointermove', (e) => {
+        if (!isDrawing || phase !== 'drawing') return;
+        e.preventDefault();
+
+        const pt = getCanvasPoint(e);
+        const dx = pt.x - lastPoint.x;
+        const dy = pt.y - lastPoint.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 1.5) return;
+
+        const dt = Math.max(pt.time - lastPoint.time, 1);
+        const velocity = dist / dt;
+
+        const targetWidth = Math.max(3.2, Math.min(16, 15.5 - velocity * 5.2));
+        lastWidth = lastWidth * 0.72 + targetWidth * 0.28;
+        pt.width = lastWidth;
+
+        currentStroke.push(pt);
+        lastPoint = pt;
+        redrawStrokes();
+      });
+
+      function endStroke() {
+        if (!isDrawing) return;
+        isDrawing = false;
+        if (currentStroke && currentStroke.length > 0) {
+          const last = currentStroke[currentStroke.length - 1];
+          last.width = Math.max(2.5, last.width * 0.75);
+          strokes.push(currentStroke);
+        }
+        currentStroke = null;
+        lastPoint = null;
+        redrawStrokes();
+      }
+
+      canvas.addEventListener('pointerup', endStroke);
+      canvas.addEventListener('pointercancel', endStroke);
+
+      // =========================================================================
+      // 4. TARGET GLYPH SAMPLING & MORPHING RITUAL ANIMATION
+      // =========================================================================
+      function resolveTargetName() {
+        const cleaned = String(config.targetName || '').trim();
+        return cleaned.length > 0 ? cleaned.slice(0, 4) : '千';
+      }
+
+      function getCalligraphyFontSize(text, w, h) {
+        const len = text.length;
+        const base = Math.min(w, h);
+        if (len === 1) return Math.floor(base * 0.68);
+        if (len === 2) return Math.floor(Math.min(w * 0.42, h * 0.56));
+        if (len === 3) return Math.floor(Math.min(w * 0.29, h * 0.48));
+        return Math.floor(Math.min(w * 0.22, h * 0.42));
+      }
+
+      function sampleTargetGlyphPixels(text, w, h) {
+        const off = document.createElement('canvas');
+        off.width = Math.floor(w);
+        off.height = Math.floor(h);
+        const octx = off.getContext('2d');
+
+        const fontSize = getCalligraphyFontSize(text, w, h);
+        octx.fillStyle = '#000000';
+        octx.font = `700 ${fontSize}px "Yuji Syuku", "Shippori Mincho", serif`;
+        octx.textAlign = 'center';
+        octx.textBaseline = 'middle';
+        octx.fillText(text, w / 2, h / 2 + fontSize * 0.04);
+
+        const imgData = octx.getImageData(0, 0, off.width, off.height).data;
+        const pts = [];
+        const step = Math.max(3, Math.floor(Math.min(w, h) / 95));
+
+        for (let y = 0; y < off.height; y += step) {
+          for (let x = 0; x < off.width; x += step) {
+            const alpha = imgData[(y * off.width + x) * 4 + 3];
+            if (alpha > 110) {
+              pts.push({ x, y });
+            }
+          }
+        }
+        return pts;
+      }
+
+      function sampleUserInkPixels(w, h) {
+        const off = document.createElement('canvas');
+        off.width = Math.floor(w);
+        off.height = Math.floor(h);
+        const octx = off.getContext('2d');
+
+        for (const s of strokes) {
+          renderSingleStroke(octx, s);
+        }
+
+        const imgData = octx.getImageData(0, 0, off.width, off.height).data;
+        const pts = [];
+        const step = Math.max(3, Math.floor(Math.min(w, h) / 95));
+
+        for (let y = 0; y < off.height; y += step) {
+          for (let x = 0; x < off.width; x += step) {
+            const alpha = imgData[(y * off.width + x) * 4 + 3];
+            if (alpha > 90) {
+              pts.push({ x, y });
+            }
+          }
+        }
+        return pts;
+      }
+
+      function drawFinalCalligraphy(text, alpha = 1, scale = 1) {
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+        const fontSize = getCalligraphyFontSize(text, w, h);
+
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(w / 2, h / 2);
+        ctx.scale(scale, scale);
+        ctx.fillStyle = '#161210';
+        ctx.shadowColor = 'rgba(24, 18, 15, 0.25)';
+        ctx.shadowBlur = 2.5;
+        ctx.font = `700 ${fontSize}px "Yuji Syuku", "Shippori Mincho", serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(text, 0, fontSize * 0.04);
+        ctx.restore();
+      }
+
+      function easeInOutCubic(t) {
+        return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      }
+
+      function startContractRitual() {
+        if (strokes.length === 0) {
+          showToast('먼저 계약서에 이름을 적어주세요.');
+          return;
+        }
+        if (phase !== 'drawing') return;
+
+        phase = 'animating';
+        drawingControls.classList.add('opacity-0', 'pointer-events-none');
+        washiPaper.classList.add('resonating');
+        ritualOverlay.classList.remove('bg-black/0');
+        ritualOverlay.classList.add('bg-black/45');
+
+        finalResolvedName = resolveTargetName();
+        const speedMult = config.speed === 'dramatic' ? 1.65 : 1.0;
+
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+
+        const userPts = sampleUserInkPixels(w, h);
+        const targetPts = sampleTargetGlyphPixels(finalResolvedName, w, h);
+
+        const shuffle = (arr) => {
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+          }
+        };
+        shuffle(userPts);
+        shuffle(targetPts);
+
+        const maxMorphParticles = Math.min(targetPts.length, 950);
+        const targetSubset = targetPts.slice(0, maxMorphParticles);
+
+        const stealRatio = 0.66 + Math.random() * 0.12;
+        stolenPercent = Math.round(stealRatio * 100);
+        const stolenCount = Math.min(Math.floor(userPts.length * stealRatio), 750);
+
+        const stolenParticles = [];
+        for (let i = 0; i < stolenCount; i++) {
+          const p = userPts[i];
+          const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.9;
+          const speed = 1.6 + Math.random() * 4.5;
+          stolenParticles.push({
+            x: p.x,
+            y: p.y,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.2,
+            size: Math.random() * 3.2 + 1.8,
+            alpha: 1,
+            swirl: (Math.random() - 0.5) * 0.12,
+            ember: Math.random() > 0.45
+          });
+        }
+
+        const morphParticles = [];
+        const remainingUser = userPts.slice(stolenCount);
+        for (let i = 0; i < targetSubset.length; i++) {
+          const src = remainingUser.length > 0
+            ? remainingUser[i % remainingUser.length]
+            : userPts[i % Math.max(userPts.length, 1)] || { x: w / 2, y: h / 2 };
+          const dst = targetSubset[i];
+
+          const midX = (src.x + dst.x) / 2 + (Math.random() - 0.5) * w * 0.55;
+          const midY = (src.y + dst.y) / 2 + (Math.random() - 0.5) * h * 0.55;
+
+          morphParticles.push({
+            sx: src.x, sy: src.y,
+            cx: midX, cy: midY,
+            tx: dst.x, ty: dst.y,
+            size: Math.random() * 2.6 + 2.0,
+            delay: Math.random() * 0.18
+          });
+        }
+
+        const dResonance = 950 * speedMult;
+        const dMorph = 2100 * speedMult;
+        const dImpact = 450 * speedMult;
+
+        const startTime = performance.now();
+        let whooshPlayed = false;
+        let impactPlayed = false;
+
+        playResonanceSound(dResonance / 1000);
+
+        function tick(now) {
+          const elapsed = now - startTime;
+          ctx.clearRect(0, 0, w, h);
+
+          // STEP 1: RESONANCE
+          if (elapsed < dResonance) {
+            const p = elapsed / dResonance;
+            const shake = p * 3.2;
+            const ox = (Math.random() - 0.5) * shake;
+            const oy = (Math.random() - 0.5) * shake;
+            redrawStrokes(ox, oy, `rgba(196, 47, 43, ${0.25 + p * 0.65})`);
+            requestAnimationFrame(tick);
+            return;
+          }
+
+          // STEP 2 & 3: PEELING & REASSEMBLY
+          const morphElapsed = elapsed - dResonance;
+          if (morphElapsed < dMorph) {
+            if (!whooshPlayed) {
+              whooshPlayed = true;
+              playTearWhooshSound((dMorph * 0.85) / 1000);
+            }
+
+            const progress = morphElapsed / dMorph;
+
+            for (const sp of stolenParticles) {
+              sp.vx += Math.sin(morphElapsed * 0.008) * sp.swirl;
+              sp.vy -= 0.045;
+              sp.x += sp.vx;
+              sp.y += sp.vy;
+              sp.alpha = Math.max(0, 1 - progress * 1.25);
+
+              if (sp.alpha > 0.01) {
+                ctx.beginPath();
+                ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+                if (sp.ember) {
+                  ctx.fillStyle = progress < 0.35
+                    ? `rgba(184, 41, 37, ${sp.alpha})`
+                    : `rgba(212, 166, 86, ${sp.alpha})`;
+                } else {
+                  ctx.fillStyle = `rgba(28, 22, 20, ${sp.alpha * 0.85})`;
+                }
+                ctx.fill();
+              }
+            }
+
+            for (const mp of morphParticles) {
+              const localT = Math.min(1, Math.max(0, (progress - mp.delay) / (1 - mp.delay)));
+              const e = easeInOutCubic(localT);
+              const inv = 1 - e;
+
+              const x = inv * inv * mp.sx + 2 * inv * e * mp.cx + e * e * mp.tx;
+              const y = inv * inv * mp.sy + 2 * inv * e * mp.cy + e * e * mp.ty;
+
+              ctx.beginPath();
+              ctx.arc(x, y, mp.size, 0, Math.PI * 2);
+              ctx.fillStyle = localT < 0.82 ? 'rgba(26, 20, 18, 0.92)' : 'rgba(22, 18, 16, 0.96)';
+              ctx.fill();
+            }
+
+            if (progress > 0.78) {
+              const fade = (progress - 0.78) / 0.22;
+              drawFinalCalligraphy(finalResolvedName, fade * 0.85);
+            }
+
+            requestAnimationFrame(tick);
+            return;
+          }
+
+          // STEP 4: IMPACT & LOCK-IN
+          const impactElapsed = morphElapsed - dMorph;
+          if (!impactPlayed) {
+            impactPlayed = true;
+            playTaikoImpactSound();
+            washiPaper.classList.remove('resonating');
+            ritualOverlay.classList.remove('bg-black/45');
+            ritualOverlay.classList.add('bg-black/0');
+
+            resultStamp.classList.remove('hidden');
+            resultStamp.classList.add('flex', 'stamp-animate');
+          }
+
+          const impP = Math.min(1, impactElapsed / dImpact);
+          if (impP < 1) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(w / 2, h / 2, 30 + impP * Math.min(w, h) * 0.45, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(184, 41, 37, ${(1 - impP) * 0.45})`;
+            ctx.lineWidth = (1 - impP) * 5;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          const popScale = 1 + (1 - impP) * 0.06;
+          drawFinalCalligraphy(finalResolvedName, 1, popScale);
+
+          if (impP < 1) {
+            requestAnimationFrame(tick);
+          } else {
+            finishRitual();
+          }
+        }
+
+        requestAnimationFrame(tick);
+      }
+
+      function finishRitual() {
+        phase = 'result';
+        drawingControls.classList.add('hidden');
+        drawingControls.classList.remove('opacity-0', 'pointer-events-none');
+
+        const jpText = config.jpTemplate.replace(/\{name\}/g, finalResolvedName);
+        const krText = config.krTemplate.trim().replace(/\{name\}/g, finalResolvedName);
+
+        resultMainText.textContent = jpText;
+        resultSubText.textContent = krText;
+        resultSubText.style.display = krText ? 'block' : 'none';
+
+        metricStrokes.textContent = `${strokes.length}획`;
+        metricStolen.textContent = `${stolenPercent}%`;
+        metricName.textContent = finalResolvedName;
+
+        resultBanner.classList.remove('hidden');
+        resultControls.classList.remove('hidden');
+      }
+
+      function resetContract() {
+        phase = 'drawing';
+        strokes = [];
+        currentStroke = null;
+        isDrawing = false;
+
+        resultBanner.classList.add('hidden');
+        resultControls.classList.add('hidden');
+        resultStamp.classList.add('hidden');
+        resultStamp.classList.remove('flex', 'stamp-animate');
+
+        drawingControls.classList.remove('hidden', 'opacity-0', 'pointer-events-none');
+        canvasGuide.classList.remove('opacity-0');
+
+        const w = canvas.width / dpr;
+        const h = canvas.height / dpr;
+        ctx.clearRect(0, 0, w, h);
+      }
+
+      // =========================================================================
+      // 5. EXPORT RESULT AS PNG
+      // =========================================================================
+      function exportResultPng() {
+        const exp = document.createElement('canvas');
+        exp.width = 1200;
+        exp.height = 820;
+        const ectx = exp.getContext('2d');
+
+        const bgGrad = ectx.createRadialGradient(600, 360, 80, 600, 410, 720);
+        bgGrad.addColorStop(0, '#2a1b14');
+        bgGrad.addColorStop(1, '#0e0a08');
+        ectx.fillStyle = bgGrad;
+        ectx.fillRect(0, 0, 1200, 820);
+
+        const px = 90, py = 65, pw = 1020, ph = 560;
+        ectx.fillStyle = '#f3ead3';
+        ectx.shadowColor = 'rgba(0,0,0,0.65)';
+        ectx.shadowBlur = 35;
+        ectx.fillRect(px, py, pw, ph);
+        ectx.shadowBlur = 0;
+
+        ectx.strokeStyle = 'rgba(184, 41, 37, 0.75)';
+        ectx.lineWidth = 3;
+        ectx.strokeRect(px + 20, py + 20, pw - 40, ph - 40);
+        ectx.lineWidth = 1.2;
+        ectx.strokeRect(px + 28, py + 28, pw - 56, ph - 56);
+
+        const divX = px + pw - 165;
+        ectx.beginPath();
+        ectx.moveTo(divX, py + 28);
+        ectx.lineTo(divX, py + ph - 28);
+        ectx.stroke();
+
+        ectx.fillStyle = '#1c1614';
+        ectx.font = '700 44px "Yuji Syuku", "Shippori Mincho", serif';
+        ectx.textAlign = 'center';
+        ectx.textBaseline = 'middle';
+        ['契', '約', '書'].forEach((ch, idx) => {
+          ectx.fillText(ch, px + pw - 78, py + 100 + idx * 54);
+        });
+
+        ectx.strokeStyle = '#b82925';
+        ectx.lineWidth = 3;
+        ectx.strokeRect(px + pw - 102, py + ph - 102, 48, 48);
+        ectx.fillStyle = '#b82925';
+        ectx.font = '700 28px "Yuji Syuku", serif';
+        ectx.fillText('契', px + pw - 78, py + ph - 76);
+
+        const areaW = divX - (px + 28);
+        const areaCenterX = px + 28 + areaW / 2;
+        const areaCenterY = py + ph / 2;
+        const fontSize = getCalligraphyFontSize(finalResolvedName, areaW * 0.85, ph * 0.78);
+
+        ectx.fillStyle = '#161210';
+        ectx.font = `700 ${fontSize}px "Yuji Syuku", "Shippori Mincho", serif`;
+        ectx.fillText(finalResolvedName, areaCenterX, areaCenterY + fontSize * 0.04);
+
+        ectx.save();
+        ectx.translate(px + 85, py + ph - 85);
+        ectx.rotate(-0.07);
+        ectx.strokeStyle = '#b82925';
+        ectx.lineWidth = 3.5;
+        ectx.strokeRect(-30, -30, 60, 60);
+        ectx.fillStyle = '#b82925';
+        ectx.font = '700 36px "Yuji Syuku", serif';
+        ectx.fillText(config.stampChar || '改', 0, 2);
+        ectx.restore();
+
+        const jpText = config.jpTemplate.replace(/\{name\}/g, finalResolvedName);
+        const krText = config.krTemplate.trim().replace(/\{name\}/g, finalResolvedName);
+
+        ectx.fillStyle = '#fef3c7';
+        ectx.font = '700 42px "Yuji Syuku", "Shippori Mincho", serif';
+        ectx.fillText(jpText, 600, 695);
+
+        if (krText) {
+          ectx.fillStyle = 'rgba(253, 230, 138, 0.75)';
+          ectx.font = '400 22px "Noto Serif KR", serif';
+          ectx.fillText(krText, 600, 750);
+        }
+
+        const link = document.createElement('a');
+        link.download = `kyokara-omaeha-${finalResolvedName}.png`;
+        link.href = exp.toDataURL('image/png');
+        link.click();
+        showToast('계약서 이미지를 저장했습니다.');
+      }
+
+      // =========================================================================
+      // 6. UI BINDINGS & INITIALIZATION
+      // =========================================================================
+      function syncAudioIcons() {
+        audioOnIcon.classList.toggle('hidden', !config.audioEnabled);
+        audioOffIcon.classList.toggle('hidden', config.audioEnabled);
+      }
+
+      undoBtn.addEventListener('click', () => {
+        if (phase !== 'drawing' || strokes.length === 0) return;
+        strokes.pop();
+        if (strokes.length === 0) canvasGuide.classList.remove('opacity-0');
+        redrawStrokes();
+      });
+
+      clearBtn.addEventListener('click', () => {
+        if (phase !== 'drawing') return;
+        strokes = [];
+        canvasGuide.classList.remove('opacity-0');
+        redrawStrokes();
+      });
+
+      submitBtn.addEventListener('click', startContractRitual);
+
+      audioToggleBtn.addEventListener('click', () => {
+        config.audioEnabled = !config.audioEnabled;
+        syncAudioIcons();
+        showToast(config.audioEnabled ? '효과음이 켜졌습니다.' : '효과음이 꺼졌습니다.');
+      });
+
+      savePngBtn.addEventListener('click', exportResultPng);
+      resetBtn.addEventListener('click', resetContract);
+
+      window.addEventListener('resize', () => {
+        resizeAmbient();
+        resizeContractCanvas();
+      });
+
+      window.onload = () => {
+        resultStamp.textContent = config.stampChar || '改';
+        syncAudioIcons();
+        resizeAmbient();
+        animateAmbient();
+        resizeContractCanvas();
+      };
+    })();
+  </script>
+</body>
+</html>
