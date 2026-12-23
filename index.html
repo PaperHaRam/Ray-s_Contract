@@ -322,7 +322,7 @@
       // =========================================================================
       const HARDCODED_CONFIG = {
         // 원하는 결과 이름 (한자 / 가타카나, 1~4자 권장)
-        // 예: '千', '亀', 'ハク', '亀', '龍'
+        // 예: '千', '亀', 'ハク', '太', '龍'
         targetName: '亀',
 
         // 일본어 메인 선언 문구 ({name} 자리에 위 targetName이 자동 삽입됩니다)
@@ -696,11 +696,11 @@
       // =========================================================================
       function resolveTargetName() {
         const cleaned = String(config.targetName || '').trim();
-        return cleaned.length > 0 ? cleaned.slice(0, 4) : '千';
+        return cleaned.length > 0 ? Array.from(cleaned).slice(0,4).join('') : '千';
       }
 
       function getCalligraphyFontSize(text, w, h) {
-        const len = text.length;
+        const len = Array.from(text).length;
         const base = Math.min(w, h);
         if (len === 1) return Math.floor(base * 0.68);
         if (len === 2) return Math.floor(Math.min(w * 0.42, h * 0.56));
@@ -709,15 +709,142 @@
       }
 
 
-      // Brush centre lines with local nib widths, in a 100-unit square.
-      function taPaths(cx,cy,size){
-        const k=size/100;
-        return [
-          [[12,38,3],[18,39,7],[32,37,5],[60,34,5],[75,32,6],[81,31,9],[88,33,3]],
-          [[48,6,6],[51,10,11],[50,24,9],[48,39,9],[44,54,8],[37,67,7],[28,77,6],[17,85,4],[5,91,.5]],
-          [[50,36,4],[56,48,6],[64,60,8],[73,70,10],[82,77,12],[88,79,9],[97,80,.5]],
-          [[44,72,1],[49,75,5],[54,80,8],[56,85,10],[55,89,4]]
-        ].map(path=>path.map(([x,y,b])=>({x:cx+(x-50)*k,y:cy+(y-50)*k,width:b*k})));
+      // Split each glyph into brush-sized bands. Every ink pixel belongs to one band.
+      // Original centre lines, 100-unit grid, Japanese writing order.
+      const localOrder={
+        '亀':['M39 6 Q32 19 12 31','M33 14 L62 12 Q59 17 48 26',
+          'M23 27 L25 49','M24 28 L73 25 L70 47','M25 38 L70 35','M25 49 L70 46',
+          'M16 56 L18 80','M17 57 L79 54 L76 77','M18 68 L76 65','M18 79 L76 76',
+          'M47 27 Q48 48 47 82 C47 91 50 93 68 93 C91 93 92 91 92 77'],
+        '太':['M12 38 Q43 36 87 32','M49 7 Q53 71 7 91','M50 36 Q65 70 94 84','M42 73 Q51 78 55 88'],
+        '千':['M74 9 Q50 20 20 23','M7 45 Q42 42 93 40','M49 19 L50 94'],
+        'ハ':['M32 34 Q27 57 8 76','M60 28 Q73 56 92 74'],
+        'ク':['M43 10 Q36 29 15 47','M37 24 L81 21 Q69 68 25 90'],
+        'ち':['M13 32 Q39 33 78 22','M45 7 Q38 33 28 59 C83 25 106 87 36 90'],
+        'ひ':['M8 26 Q23 24 34 17 C-14 111 103 114 70 17 Q76 38 94 47'],
+        'ろ':['M24 18 Q42 17 68 12 L15 63 C78 18 111 87 39 90']
+      };
+      // Optional KanjiVG paths © Ulrich Apel and contributors, CC BY-SA 3.0.
+      // https://kanjivg.tagaini.net/ | https://creativecommons.org/licenses/by-sa/3.0/
+      // Paths are scaled, sampled and given brush widths for this animation.
+      const orders=new Map(Object.entries(localOrder).map(([ch,ds])=>[ch,{ds,units:100}]));
+      async function getOrder(ch){
+        if(orders.has(ch))return;
+        const hex=ch.codePointAt(0).toString(16).padStart(5,'0');
+        const abort=new AbortController(),timer=setTimeout(()=>abort.abort(),3000);
+        try{
+          const response=await fetch('https://cdn.jsdelivr.net/gh/KanjiVG/kanjivg@master/kanji/'+hex+'.svg',{signal:abort.signal});
+          if(!response.ok)return;
+          const xml=new DOMParser().parseFromString(await response.text(),'image/svg+xml');
+          const ds=[...xml.querySelectorAll('path[d]')].filter(p=>/-s\d+$/.test(p.id)).map(p=>p.getAttribute('d'));
+          if(ds.length)orders.set(ch,{ds,units:109});
+        }catch{}finally{clearTimeout(timer)}
+      }
+      const ready=Promise.all([...new Set(resolveTargetName())].map(getOrder));
+      function orderedGlyph(ch){
+        const order=orders.get(ch);
+        if(!order)return analyse(ch);
+        return order.ds.map(d=>{
+          const curve=document.createElementNS('http://www.w3.org/2000/svg','path');
+          curve.setAttribute('d',d);
+          const length=curve.getTotalLength(),k=204/order.units;
+          const pts=Array.from({length:49},(_,j)=>{
+            const u=j/48,p=curve.getPointAtLength(length*u);
+            const tip=curve.getPointAtLength(length),base=curve.getPointAtLength(0);
+            const taper=tip.x<base.x-5||tip.y>base.y+34;
+            const width=(ch==='亀'?4.1:Math.min(6,17/Math.sqrt(order.ds.length)))*(1+.12*Math.cos(7*u)-.22*Math.exp(-27*u)-(taper?.85:.23)*u**6);
+            return {x:120+(p.x-order.units/2)*k,y:120+(p.y-order.units/2)*k,width:k*width};
+          });
+          return {pts,ordered:true};
+        });
+      }
+      function brush(c,points){
+        c.save();c.strokeStyle='#181412';c.lineCap='round';
+        for(let i=1;i<points.length;i++){
+          const a=points[i-1],b=points[i];
+          c.lineWidth=(a.width+b.width)/2;c.beginPath();c.moveTo(a.x,a.y);c.lineTo(b.x,b.y);c.stroke();
+        }
+        c.restore();
+      }
+      let glyphs=[];
+      function analyse(ch){
+        const N=240, c=document.createElement('canvas');
+        c.width=c.height=N;
+        const g=c.getContext('2d',{willReadFrequently:true});
+        g.font='700 204px "Yuji Syuku","Shippori Mincho","Yu Mincho","Meiryo",serif';
+        g.fillStyle='#181412';
+        const m=g.measureText(ch);
+        g.fillText(ch,(N+m.actualBoundingBoxLeft-m.actualBoundingBoxRight)/2,
+          (N+m.actualBoundingBoxAscent-m.actualBoundingBoxDescent)/2);
+        const img=g.getImageData(0,0,N,N),a=img.data;
+        const bands=[];
+        for(let y=0;y<N;y++){
+          for(let x=0;x<N;){
+            if(!a[4*(N*y+x)+3]){x++;continue}
+            const l=x;
+            while(x<N && a[4*(N*y+x)+3])x++;
+            const r=x,mid=(l+r)/2,flat=r-l>=35;
+            let best=Infinity,band;
+            for(const b of bands){
+              const p=b.rows.at(-1),gap=y-p.y;
+              if(!gap||gap>(flat?1:20)||flat!==b.flat)continue;
+              const dist=Math.abs(mid-p.mid);
+              if(flat ? Math.min(r,p.r)-Math.max(l,p.l)<10 : dist>6+gap*1.2)continue;
+              const cost=dist+gap*.7;
+              if(cost<best){best=cost;band=b}
+            }
+            if(!band){band={flat,rows:[],area:0};bands.push(band)}
+            band.rows.push({y,l,r,mid});band.area+=r-l;
+          }
+        }
+        const groups=bands.filter(b=>b.area>=75).sort((a,b)=>b.area-a.area).slice(0,32);
+        if(!groups.length&&bands.length)groups.push(bands.reduce((a,b)=>a.area>b.area?a:b));
+        for(const b of groups){
+          const pts=[];
+          if(b.flat){
+            for(let x=0;x<N;x++){
+              const rows=b.rows.filter(p=>x>=p.l&&x<p.r);
+              if(rows.length)pts.push({x,y:(rows[0].y+rows.at(-1).y)/2,width:rows.length});
+            }
+          }else for(const p of b.rows)pts.push({x:p.mid,y:p.y,width:p.r-p.l});
+          b.pts=pts;b.all=b.rows.slice();
+        }
+        for(const b of bands)if(!groups.includes(b)){
+          const p=b.rows[b.rows.length>>1];
+          let best=Infinity,owner;
+          for(const o of groups)for(const q of o.pts){
+            const d=(q.x-p.mid)**2+(q.y-p.y)**2;
+            if(d<best){best=d;owner=o}
+          }
+          owner.all.push(...b.rows);
+        }
+        for(const b of groups){
+          const l=Math.min(...b.all.map(p=>p.l)),r=Math.max(...b.all.map(p=>p.r));
+          const t=Math.min(...b.all.map(p=>p.y)),end=Math.max(...b.all.map(p=>p.y))+1;
+          const tile=document.createElement('canvas');tile.width=r-l;tile.height=end-t;
+          const tc=tile.getContext('2d');
+          for(const p of b.all)tc.putImageData(img,-l,-t,p.l,p.y,p.r-p.l,1);
+          Object.assign(b,{tile,l,t});
+        }
+        return groups.sort((a,b)=>a.rows[0].y-b.rows[0].y);
+      }
+      function layout(x,y,size){
+        const k=size/204;
+        return glyphs.flatMap((groups,i)=>groups.map(b=>{
+          const ox=x+(i-(glyphs.length-1)/2)*size-120*k,oy=y-120*k;
+          if(b.ordered){
+            const path=b.pts.map(p=>({x:ox+p.x*k,y:oy+p.y*k,width:p.width*k}));
+            return {path,ordered:true,paint:c=>brush(c,path)};
+          }
+          return {
+            path:b.pts.map(p=>({x:ox+p.x*k,y:oy+p.y*k,width:Math.max(1,p.width*k)})),
+            paint(c){c.drawImage(b.tile,ox+b.l*k,oy+b.t*k,b.tile.width*k,b.tile.height*k)}
+          };
+        }));
+      }
+      function drawFinalCalligraphy(text){
+        const w=canvas.width/dpr,h=canvas.height/dpr;
+        for(const part of layout(w/2,h/2,getCalligraphyFontSize(text,w,h)))part.paint(ctx);
       }
       function resample(path){
         let len=0;
@@ -731,34 +858,7 @@
           return {x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,width:a.width+(b.width-a.width)*f};
         });
       }
-      function paintTa(c,x,y,size){
-        for(const path of taPaths(x,y,size))renderSingleStroke(c,resample(path));
-      }
-      function drawFinalCalligraphy(text, alpha = 1, scale = 1) {
-        const w = canvas.width / dpr;
-        const h = canvas.height / dpr;
-        const fontSize = getCalligraphyFontSize(text, w, h);
-
-        ctx.save();
-        if(text==='亀'){
-          paintTa(ctx,w/2,h/2,fontSize);
-          ctx.restore();
-          return;
-        }
-        ctx.globalAlpha = alpha;
-        ctx.translate(w / 2, h / 2);
-        ctx.scale(scale, scale);
-        ctx.fillStyle = '#161210';
-        ctx.shadowColor = 'rgba(24, 18, 15, 0.25)';
-        ctx.shadowBlur = 2.5;
-        ctx.font = `700 ${fontSize}px "Yuji Syuku", "Shippori Mincho", serif`;
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText(text, 0, fontSize * 0.04);
-        ctx.restore();
-      }
-
-      function startContractRitual() {
+      async function startContractRitual() {
         if (strokes.length === 0) {
           showToast('먼저 계약서에 이름을 적어주세요.');
           return;
@@ -766,6 +866,7 @@
         if (phase !== 'drawing') return;
 
         phase = 'animating';
+        ensureAudio();await ready;
         drawingControls.classList.add('opacity-0', 'pointer-events-none');
         washiPaper.classList.add('resonating');
         ritualOverlay.classList.remove('bg-black/0');
@@ -777,10 +878,23 @@
         const w = canvas.width / dpr;
         const h = canvas.height / dpr;
 
-        stolenPercent = Math.round(66 + Math.random()*12);
+        glyphs=Array.from(finalResolvedName).map(orderedGlyph);
+        if(Array.from(finalResolvedName).some(ch=>!orders.has(ch)))showToast('필순 자료가 없는 글자는 글꼴에서 획을 추정합니다.');;
+        const paths=layout(w/2,h/2,getCalligraphyFontSize(finalResolvedName,w,h));
+        if(!paths.length){ resetContract(); showToast('표시 가능한 이름을 지정해 주세요.'); return; }
+        stolenPercent=Math.round(100*Math.max(0,strokes.length-paths.length)/strokes.length);
         const beat = Math.min(255, 4700 / Math.max(1, strokes.length-1));
         const flight = 1120;
-        const last = beat*(strokes.length-1)+flight;
+        let last=0;
+        const tempo=Math.min(1,21/paths.length+.15);
+        for(const part of paths){
+          const length=part.path.reduce((v,p,i,a)=>i?v+Math.hypot(p.x-a[i-1].x,p.y-a[i-1].y):0,0);
+          part.delay=last;
+          part.duration=tempo*(190+Math.min(470,330*length/getCalligraphyFontSize(finalResolvedName,w,h)));
+          last+=part.duration+tempo*65;
+        }
+        const approach=510;
+        last=Math.max(last+approach,beat*(strokes.length-1)+flight);
         const dResonance = 720 * speedMult;
         const dMorph = (last+500)*speedMult;
         const clamp = x => Math.max(0,Math.min(1,x));
@@ -795,15 +909,14 @@
           return {pts,x:x/pts.length,y:y/pts.length,u:distances.map(d=>d/(length||1)),offset:i*beat,dir:i%2?-1:1};
         });
         const locks=[];
-        if(finalResolvedName==='亀'){
-          const paths=taPaths(w/2,h/2,getCalligraphyFontSize('亀',w,h));
+        {
           const pool=new Set(dancers);
-          paths.forEach((path,i)=>{
+          paths.forEach(({path,paint,ordered,delay,duration},i)=>{
             if(!pool.size)dancers.forEach(d=>pool.add(d));
-            const goal=resample(path);
+            const goal=ordered?path:resample(path);
             let selected,source,best=Infinity;
             for(const d of pool){
-              const line=resample(d.pts);
+              const line=d.sample||(d.sample=resample(d.pts));
               for(const candidate of [line,line.slice().reverse()]){
                 let cost=0;
                 for(let j=0;j<49;j+=4){
@@ -815,13 +928,37 @@
             }
             pool.delete(selected);
             selected.keep=true;
-            locks.push({source,goal,delay:i*(last-1080)/3,dir:i%2?1:-1});
+            locks.push({source,goal,paint,ordered,delay,duration,dir:i%2?1:-1});
           });
         }
         function settle(ms){
-          for(const {source,goal,delay,dir} of locks){
-            const t=clamp((ms-delay)/1080);
-            if(t===1){renderSingleStroke(ctx,goal);continue}
+          for(const {source,goal,paint,ordered,delay,duration,dir} of locks){
+            const elapsed=ms-delay;
+            if(elapsed<=0){renderSingleStroke(ctx,source);continue}
+            if(elapsed>=approach+duration){paint(ctx);continue}
+            if(ordered){
+              const fly=smooth(elapsed/approach);
+              const write=clamp((elapsed-approach)/duration);
+              const front=.25*smooth(write)+.75*write;
+              const pen=goal[Math.floor(48*front)];
+              const arc=Math.min(w*.08,h*.16)*Math.sin(Math.PI*fly);
+              const line=source.map((p,j)=>{
+                const u=j/48;
+                if(u<=front&&fly===1)return goal[j];
+                const tail=Math.max(0,u-front),wave=tail*Math.PI;
+                const q=goal[j],curl=Math.min(w,h)*.11;
+                const loose=smooth(tail*4);
+                const x=q.x+(pen.x-q.x)*loose*.84+dir*curl*Math.sin(wave*1.65)*loose;
+                const y=q.y+(pen.y-q.y)*loose*.84-curl*tail*1.6;
+                return {x:p.x+(x-p.x)*fly+dir*arc*Math.sin(5*fly+u*2),
+                        y:p.y+(y-p.y)*fly-arc*(1+.32*Math.cos(6*fly+u*4)),
+                        width:p.width+(q.width*(1-.6*loose)-p.width)*fly};
+              });
+              brush(ctx,line);
+              continue;
+            }
+            const t=clamp(elapsed/(approach+duration));
+            if(t===1){paint(ctx);continue}
             const f=smooth(t),amp=Math.min(h*.18,w*.09)*Math.sin(Math.PI*t);
             const line=source.map((p,i)=>{
               const q=goal[i],u=i/48;
@@ -832,7 +969,12 @@
                 width:p.width+(q.width-p.width)*f
               };
             });
+            const seal=smooth((t-.78)/.22);
+            ctx.save();
+            ctx.globalAlpha=1-seal;
             renderSingleStroke(ctx,line);
+            if(seal){ctx.globalAlpha=seal;paint(ctx)}
+            ctx.restore();
           }
         }
         function dance(ms) {
@@ -892,8 +1034,6 @@
 
             const ms=morphElapsed/speedMult;
             dance(ms);
-            const reveal=smooth((ms-last+50)/550);
-            if(!locks.length && reveal) drawFinalCalligraphy(finalResolvedName,reveal,1.16-.1*reveal);
             requestAnimationFrame(tick);
             return;
           }
@@ -922,9 +1062,7 @@
             ctx.restore();
           }
 
-          const popScale = 1 + (1 - impP) * 0.06;
-          drawFinalCalligraphy(finalResolvedName, 1, popScale);
-
+          drawFinalCalligraphy(finalResolvedName);
           if (impP < 1) {
             requestAnimationFrame(tick);
           } else {
@@ -1030,8 +1168,7 @@
 
         ectx.fillStyle = '#161210';
         ectx.font = `700 ${fontSize}px "Yuji Syuku", "Shippori Mincho", serif`;
-        if(finalResolvedName==="亀") paintTa(ectx,areaCenterX,areaCenterY,fontSize);
-        else ectx.fillText(finalResolvedName, areaCenterX, areaCenterY + fontSize * 0.04);
+        for(const part of layout(areaCenterX,areaCenterY,fontSize))part.paint(ectx);
 
         ectx.save();
         ectx.translate(px + 85, py + ph - 85);
