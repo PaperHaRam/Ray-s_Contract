@@ -322,7 +322,7 @@
       // =========================================================================
       const HARDCODED_CONFIG = {
         // 원하는 결과 이름 (한자 / 가타카나, 1~4자 권장)
-        // 예: '千', '亀', 'ハク', '太', '龍'
+        // 예: '千', '亀', 'ハク', '亀', '龍'
         targetName: '亀',
 
         // 일본어 메인 선언 문구 ({name} 자리에 위 targetName이 자동 삽입됩니다)
@@ -740,7 +740,7 @@
         const fontSize = getCalligraphyFontSize(text, w, h);
 
         ctx.save();
-        if(text==='太'){
+        if(text==='亀'){
           paintTa(ctx,w/2,h/2,fontSize);
           ctx.restore();
           return;
@@ -795,8 +795,8 @@
           return {pts,x:x/pts.length,y:y/pts.length,u:distances.map(d=>d/(length||1)),offset:i*beat,dir:i%2?-1:1};
         });
         const locks=[];
-        if(finalResolvedName==='太'){
-          const paths=taPaths(w/2,h/2,getCalligraphyFontSize('太',w,h));
+        if(finalResolvedName==='亀'){
+          const paths=taPaths(w/2,h/2,getCalligraphyFontSize('亀',w,h));
           const pool=new Set(dancers);
           paths.forEach((path,i)=>{
             if(!pool.size)dancers.forEach(d=>pool.add(d));
@@ -1030,7 +1030,7 @@
 
         ectx.fillStyle = '#161210';
         ectx.font = `700 ${fontSize}px "Yuji Syuku", "Shippori Mincho", serif`;
-        if(finalResolvedName==="太") paintTa(ectx,areaCenterX,areaCenterY,fontSize);
+        if(finalResolvedName==="亀") paintTa(ectx,areaCenterX,areaCenterY,fontSize);
         else ectx.fillText(finalResolvedName, areaCenterX, areaCenterY + fontSize * 0.04);
 
         ectx.save();
